@@ -110,6 +110,7 @@ export default function LoginPage() {
           type="submit"
           className="w-full h-18 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 group relative overflow-hidden mt-4"
           disabled={isLoading}
+          onClick={() => router.push("/")}
         >
           {isLoading ? (
             <Loader2 className="h-5 w-5 animate-spin" />

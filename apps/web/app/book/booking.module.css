@@ -1,0 +1,1088 @@
+.row {
+  flex-direction: row;
+  align-items: flex-start;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.col {
+  align-items: center;
+  width: 54px;
+}
+
+.circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.lbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-align: center;
+}
+
+.line {
+  flex: 1;
+  height: 1.5px;
+  margin-top: 14px;
+}
+
+.root {
+  flex: 1;
+}
+
+.safe {
+  flex: 1;
+}
+
+.topBar {
+  border-bottom-width: 1px;
+  padding-bottom: 14px;
+}
+
+.topBarInner {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  align-items: flex-start;
+  padding-left: 22px;
+  padding-right: 22px;
+  padding-top: 10px;
+  margin-bottom: 14px;
+}
+
+.topTitle {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.topSub {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.skipBtn {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-radius: 24px;
+  border-width: 1px;
+}
+
+.skipBtnText {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.progressWrap {
+  padding-left: 22px;
+  padding-right: 22px;
+}
+
+.stepBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scroll {
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: 26px;
+  padding-bottom: 24px;
+}
+
+.stepHead {
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.stepIconCircle {
+  width: 54px;
+  height: 54px;
+  border-radius: 27px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.stepTitle {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.stepSub {
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+  margin-left: 2px;
+}
+
+.dayPill {
+  width: 58px;
+  height: 80px;
+  border-radius: 24px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dayName {
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.dayNum {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.dayMon {
+  font-size: 10px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.timeGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.timePill {
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 20px;
+  border-width: 1px;
+}
+
+.timeText {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.prefix {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+  border-right-width: 0px;
+  margin-right: 6px;
+}
+
+.prefixTxt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.inputRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  border-bottom-width: 1px;
+  padding-left: 4px;
+  padding-right: 4px;
+  margin-bottom: 18px;
+}
+
+.input {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.twoCol {
+  flex-direction: row;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  height: 50px;
+  border-radius: 22px;
+  padding-left: 12px;
+  padding-right: 12px;
+  margin-bottom: 8px;
+}
+
+.cBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+}
+
+.cVal {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.chip {
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 20px;
+  border-width: 1px;
+}
+
+.chipTxt {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hint {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 20px;
+  border-width: 0px;
+  margin-top: 8px;
+}
+
+.hintTxt {
+  font-size: 12px;
+  flex: 1;
+}
+
+.legend {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  gap: 22px;
+  padding: 12px;
+  border-radius: 22px;
+  border-width: 0px;
+  margin-bottom: 16px;
+}
+
+.legendItem {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 6px;
+  border-width: 1px;
+}
+
+.legendLbl {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.entranceBanner {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 18px;
+  border-width: 1px;
+  border-style: dashed;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.entranceTxt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.zoneBlock {
+  margin-bottom: 22px;
+}
+
+.zoneHeader {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.zoneLabel {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.zoneSub {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tableRow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tableBtn {
+  border-radius: 18px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+}
+
+.tableLbl {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.tableCap {
+  font-size: 9px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.availNote {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 20px;
+  border-width: 0px;
+  margin-bottom: 12px;
+}
+
+.availNoteTxt {
+  font-size: 12px;
+  flex: 1;
+}
+
+.selAlert {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 22px;
+  border-width: 0px;
+}
+
+.selAlertTxt {
+  font-size: 13px;
+  line-height: 18px;
+  flex: 1;
+}
+
+.optionalNote {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 20px;
+  border-width: 0px;
+  margin-bottom: 22px;
+}
+
+.optionalNoteTxt {
+  flex: 1;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.menuCatBlock {
+  margin-bottom: 18px;
+}
+
+.menuCatLbl {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.menuCard {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  border-radius: 24px;
+  border-width: 0px;
+  margin-bottom: 10px;
+}
+
+.menuImage {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  margin-right: 14px;
+  background-color: rgba(0,0,0,0.05);
+}
+
+.menuName {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.menuPrice {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.qtyCtrl {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.qBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+}
+
+.qVal {
+  font-size: 15px;
+  font-weight: 900;
+  min-width: 18px;
+  text-align: center;
+}
+
+.addBtn {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-radius: 16px;
+  border-width: 1px;
+}
+
+.addBtnTxt {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mealSubCard {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border-radius: 22px;
+  border-width: 0px;
+  margin-top: 6px;
+}
+
+.mealSubLbl {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.mealSubNote {
+  font-size: 11px;
+}
+
+.mealSubVal {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.sumCard {
+  border-radius: 26px;
+  border-width: 0px;
+  padding: 18px;
+  margin-bottom: 22px;
+}
+
+.sumTitle {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.sumRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sumLbl {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.sumVal {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dash {
+  border-width: 1px;
+  border-style: dashed;
+  margin-top: 14px;
+  margin-bottom: 14px;
+  margin-left: -18px;
+  margin-right: -18px;
+}
+
+.sumMealsTitle {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.sumMealRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sumMealName {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sumMealPx {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sumTotals {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sumFeeNote {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.sumFeeAmt {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.sumGrandLbl {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sumGrandAmt {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.payRow {
+  flex-direction: row;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.payBtn {
+  flex: 1 1 0%;
+  border-width: 1px;
+  border-radius: 22px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.payBtnLbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.secureBadge {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.secureTxt {
+  font-size: 11px;
+  flex: 1;
+}
+
+.bottomBar {
+  border-top-width: 1px;
+}
+
+.navRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  gap: 12px;
+  padding-left: 22px;
+  padding-right: 22px;
+  padding-top: 14px;
+  padding-bottom: 6px;
+}
+
+.backBtn {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  height: 45px;
+  padding-left: 25px;
+  padding-right: 25px;
+  border-radius: 24px;
+  border-width: 1px;
+}
+
+.backBtnTxt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nextBtn {
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  gap: 8px;
+  height: 45px;
+  border-radius: 24px;
+  background-color: #E6B325;
+}
+
+.nextBtnDisabled {
+  opacity: 0.38;
+}
+
+.nextBtnTxt {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+}
+
+.successTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.checkCircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 48px;
+  border-width: 1px;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.successTitle {
+  font-size: 28px;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.successSub {
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.ticket {
+  border-radius: 32px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  box-shadow: 0px 4px 12px rgba(230,179,37,0.1);
+}
+.tickBand {
+  height: 7px;
+}
+
+.cutL {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  position: absolute;
+  left: -14px;
+  top: 36%;
+  z-index: 10;
+}
+
+.cutR {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  position: absolute;
+  right: -14px;
+  top: 36%;
+  z-index: 10;
+}
+
+.tickHead {
+  display: flex;
+  align-items: center;
+  padding-top: 24px;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-bottom: 20px;
+}
+
+.tickRest {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  color: #E6B325;
+  margin-bottom: 6px;
+}
+
+.tickTable {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 52px;
+}
+
+.tickRef {
+  font-size: 10px;
+  color: #888;
+  margin-top: 5px;
+  letter-spacing: 1px;
+}
+
+.tickDash {
+  border-width: 1px;
+  border-style: dashed;
+  margin-left: 24px;
+  margin-right: 24px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.tickGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-left: 24px;
+  padding-right: 24px;
+  row-gap: 16px;
+}
+
+.tickCell {
+  width: 50%;
+}
+
+.tickCellLbl {
+  font-size: 9px;
+  font-weight: 800;
+  color: #888;
+  letter-spacing: 1.2px;
+  margin-bottom: 4px;
+}
+
+.tickCellVal {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.tickMealHdr {
+  font-size: 9px;
+  font-weight: 800;
+  color: #888;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.tickMealRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  padding-left: 24px;
+  padding-right: 24px;
+  margin-bottom: 5px;
+}
+
+.tickMealName {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tickMealPx {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tickTotal {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.tickTotalLbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.tickTotalAmt {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.tickBarArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-top-width: 1px;
+}
+
+.tickBarRef {
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-top: 5px;
+}
+
+.primaryBtn {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  gap: 8px;
+  height: 52px;
+  border-radius: 24px;
+  background-color: #E6B325;
+  margin-bottom: 12px;
+}
+
+.primaryBtnTxt {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000;
+}
+
+.secondBtn {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  display: flex;
+  gap: 8px;
+  height: 52px;
+  border-radius: 24px;
+  border-width: 1px;
+  margin-bottom: 12px;
+}
+
+.secondBtnTxt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sectionInner {
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  border-width: 1px;
+  border-color: rgba(255,255,255,0.05);
+}
+
+.menuItemRow {
+  display: flex;
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.menuDivider {
+  height: 1px;
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+}
+.scroll {
+  overflow-y: auto;
+  flex: 1;
+}
+.menuImage {
+  object-fit: cover;
+}
+.timeGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.stepHead {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  flex-direction: row;
+}
+
+.hideScrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hideScrollbar::-webkit-scrollbar {
+  display: none;
+}

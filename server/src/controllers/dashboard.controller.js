@@ -11,25 +11,77 @@ export const getDashboardMetrics = asyncHandler(async (req, res) => {
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
 
-    // 1. Total Revenue (Amount Received)
-    const totalRevenueAggregation = await Order.aggregate([
-        { $match: { paymentStatus: 'paid' } },
-        { $group: { _id: null, total: { $sum: '$finalAmount' } } }
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+    const endOfToday = new Date(now);
+    endOfToday.setHours(23, 59, 59, 999);
+
+    const last12Months = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+
+    // Fetch all metrics concurrently to drastically reduce DB roundtrip times
+    const [
+        totalRevenueAggregation,
+        currentMonthRevenueAgg,
+        previousMonthRevenueAgg,
+        activeOrders,
+        activeBookings,
+        todayBookingsCount,
+        activeTableBookings,
+        newCustomers,
+        previousMonthCustomers,
+        monthlyAgg,
+        recentOrders
+    ] = await Promise.all([
+        Order.aggregate([
+            { $match: { paymentStatus: 'paid' } },
+            { $group: { _id: null, total: { $sum: '$finalAmount' } } }
+        ]),
+        Order.aggregate([
+            { $match: { paymentStatus: 'paid', createdAt: { $gte: thirtyDaysAgo } } },
+            { $group: { _id: null, total: { $sum: '$finalAmount' } } }
+        ]),
+        Order.aggregate([
+            { $match: { paymentStatus: 'paid', createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } } },
+            { $group: { _id: null, total: { $sum: '$finalAmount' } } }
+        ]),
+        Order.countDocuments({
+            orderStatus: { $in: ['placed', 'confirmed', 'processing', 'shipped'] }
+        }),
+        Booking.countDocuments({
+            bookingStatus: 'confirmed',
+            date: { $gte: startOfToday }
+        }),
+        Booking.countDocuments({
+            date: { $gte: startOfToday, $lte: endOfToday }
+        }),
+        Booking.find({
+            bookingStatus: 'confirmed',
+            date: { $gte: startOfToday, $lte: endOfToday }
+        }).select('tableId'),
+        User.countDocuments({
+            createdAt: { $gte: thirtyDaysAgo }
+        }),
+        User.countDocuments({
+            createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo }
+        }),
+        Order.aggregate([
+            { $match: { paymentStatus: 'paid', createdAt: { $gte: last12Months } } },
+            {
+                $group: {
+                    _id: { month: { $month: "$createdAt" }, year: { $year: "$createdAt" } },
+                    total: { $sum: "$finalAmount" }
+                }
+            },
+            { $sort: { "_id.year": 1, "_id.month": 1 } }
+        ]),
+        Order.find()
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .populate('user', 'name')
     ]);
+
     const totalRevenue = totalRevenueAggregation[0]?.total || 0;
-
-    // Revenue from last 30 days
-    const currentMonthRevenueAgg = await Order.aggregate([
-        { $match: { paymentStatus: 'paid', createdAt: { $gte: thirtyDaysAgo } } },
-        { $group: { _id: null, total: { $sum: '$finalAmount' } } }
-    ]);
     const currentMonthRevenue = currentMonthRevenueAgg[0]?.total || 0;
-
-    // Revenue from 30-60 days ago
-    const previousMonthRevenueAgg = await Order.aggregate([
-        { $match: { paymentStatus: 'paid', createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } } },
-        { $group: { _id: null, total: { $sum: '$finalAmount' } } }
-    ]);
     const previousMonthRevenue = previousMonthRevenueAgg[0]?.total || 0;
 
     // Calculate Growth %
@@ -40,43 +92,9 @@ export const getDashboardMetrics = asyncHandler(async (req, res) => {
         growth = 100; // infinite growth if prev month was 0
     }
 
-    // 2. Active Orders
-    const activeOrders = await Order.countDocuments({
-        orderStatus: { $in: ['placed', 'confirmed', 'processing', 'shipped'] }
-    });
-
-    // 2.5 Active and Today's Bookings & Occupancy Rate
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-    const endOfToday = new Date(now);
-    endOfToday.setHours(23, 59, 59, 999);
-
-    const activeBookings = await Booking.countDocuments({
-        bookingStatus: 'confirmed',
-        date: { $gte: startOfToday }
-    });
-
-    const todayBookingsCount = await Booking.countDocuments({
-        date: { $gte: startOfToday, $lte: endOfToday }
-    });
-
-    const activeTableBookings = await Booking.find({
-        bookingStatus: 'confirmed',
-        date: { $gte: startOfToday, $lte: endOfToday }
-    }).select('tableId');
-
     const uniqueBookedTables = new Set(activeTableBookings.map(b => b.tableId));
     const totalTablesCount = 12; // 5 window seats, 4 center hall, 3 booths
     const tableOccupancyRate = Math.round((uniqueBookedTables.size / totalTablesCount) * 100);
-
-    // 3. New Customers (last 30 days)
-    const newCustomers = await User.countDocuments({
-        createdAt: { $gte: thirtyDaysAgo }
-    });
-
-    const previousMonthCustomers = await User.countDocuments({
-        createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo }
-    });
 
     let customerGrowth = 0;
     if (previousMonthCustomers > 0) {
@@ -84,19 +102,6 @@ export const getDashboardMetrics = asyncHandler(async (req, res) => {
     } else if (newCustomers > 0) {
         customerGrowth = 100;
     }
-
-    // 4. Monthly Revenue for Trajectory chart (Last 12 months)
-    const last12Months = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    const monthlyAgg = await Order.aggregate([
-        { $match: { paymentStatus: 'paid', createdAt: { $gte: last12Months } } },
-        {
-            $group: {
-                _id: { month: { $month: "$createdAt" }, year: { $year: "$createdAt" } },
-                total: { $sum: "$finalAmount" }
-            }
-        },
-        { $sort: { "_id.year": 1, "_id.month": 1 } }
-    ]);
 
     // The chart data needs to be 12 elements long, representing the last 12 months including current month at the end
     const monthlyRevenue = Array(12).fill(0);
@@ -129,12 +134,6 @@ export const getDashboardMetrics = asyncHandler(async (req, res) => {
         if (m < 0) m += 12;
         monthLabels.push(monthNames[m]);
     }
-
-    // 5. Recent Orders (Quick Feed)
-    const recentOrders = await Order.find()
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .populate('user', 'name');
 
     const formattedRecentOrders = recentOrders.map((order) => {
         // Calculate time ago

@@ -18,6 +18,8 @@ export default function BottomNav() {
     { name: "Order", path: "/cart", icon: ShoppingBag, count: cartCount },
   ];
 
+  if (pathname?.startsWith('/book')) return null;
+
   return (
     <nav className="sm:hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-sm z-150">
       <div className="bg-background/80 backdrop-blur-3xl border border-border/50 rounded-full h-16 flex items-center justify-around px-2 shadow-[0_20px_50px_rgba(0,0,0,0.3)] relative overflow-hidden group">

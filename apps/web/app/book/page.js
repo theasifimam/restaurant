@@ -1,852 +1,430 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { format } from "date-fns";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import {
-  Calendar,
-  Users,
-  Clock,
-  Car,
-  Utensils,
-  CheckCircle,
-  ChevronLeft,
-  Info,
-} from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useSelector } from "react-redux";
-import { selectActiveRestaurant } from "@/features/restaurant/restaurantSlice";
+import React, { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { Bike, ArrowLeft, ArrowRight, Lock } from "lucide-react";
+import styles from "./booking.module.css";
 
-// Mock Restaurant Floor Plan
-const TABLE_LAYOUT = [
-  // Row 1: Window Seats (2-seaters)
-  { id: "W1", row: 1, capacity: 2, label: "W1" },
-  { id: "W2", row: 1, capacity: 2, label: "W2" },
-  { id: "W3", row: 1, capacity: 2, label: "W3" },
-  { id: "W4", row: 1, capacity: 2, label: "W4" },
-  { id: "W5", row: 1, capacity: 2, label: "W5" },
-
-  // Row 2: Center Hall (4-seaters)
-  { id: "C1", row: 2, capacity: 4, label: "C1" },
-  { id: "C2", row: 2, capacity: 4, label: "C2" },
-  { id: "C3", row: 2, capacity: 4, label: "C3" },
-  { id: "C4", row: 2, capacity: 4, label: "C4" },
-
-  // Row 3: Large Booths (6-seaters)
-  { id: "B1", row: 3, capacity: 6, label: "B1" },
-  { id: "B2", row: 3, capacity: 6, label: "B2" },
-  { id: "B3", row: 3, capacity: 6, label: "B3" },
-];
+import {
+  TABLE_LAYOUT,
+  STEP_LABELS,
+  RESERVATION_FEE,
+  makeDaysList,
+  genRef,
+} from "./booking.constants";
+import { ProgressBar } from "./components/CommonComponents";
+import Step1 from "./components/Step1";
+import Step2 from "./components/Step2";
+import Step3 from "./components/Step3";
+import Step4 from "./components/Step4";
+import SuccessScreen from "./components/SuccessScreen";
 
 export default function BookingPage() {
-  const activeRestaurant = useSelector(selectActiveRestaurant);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    date: null,
-    time: "",
-    guests: 2,
-    vehicle: "Car",
-    preOrder: false,
-    name: "",
-    phone: "",
-    specialRequests: "",
-    tableId: null,
-    paymentMethod: "card",
-  });
+  const [mounted, setMounted] = useState(false);
+  const [isDark, setIsDark] = useState(true);
 
-  const [bookedTables, setBookedTables] = useState([]);
-
-  // Mocking real-time availability based on Date and Time selection
   useEffect(() => {
-    if (formData.date && formData.time) {
-      const hash =
-        formData.date.toISOString().length +
-        formData.time.length +
-        parseInt(formData.time.replace(":", ""));
-      const newBooked = [];
-      TABLE_LAYOUT.forEach((table, index) => {
-        if ((index + hash) % 3 === 0) {
-          newBooked.push(table.id);
-        }
-      });
-      setBookedTables(newBooked);
+    setMounted(true);
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    checkTheme();
 
-      if (newBooked.includes(formData.tableId)) {
-        setFormData((prev) => ({ ...prev, tableId: null }));
-      }
-    } else {
-      setBookedTables([]);
-      setFormData((prev) => ({ ...prev, tableId: null }));
-    }
-  }, [formData.date, formData.time]);
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.tableId) {
-      alert("Please select an available table from the map.");
-      return;
-    }
+    return () => observer.disconnect();
+  }, []);
 
-    try {
-      const response = await fetch('/api/v1/bookings', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          phone: formData.phone,
-          date: formData.date ? formData.date.toISOString() : new Date().toISOString(),
-          time: formData.time,
-          guests: formData.guests,
-          vehicle: formData.vehicle,
-          preOrder: formData.preOrder,
-          tableId: formData.tableId,
-          specialRequests: formData.specialRequests,
-          paymentMethod: formData.paymentMethod,
-          paymentStatus: 'paid'
-        }),
-      });
-
-      if (response.ok) {
-        setIsSubmitted(true);
-      } else {
-        const errData = await response.json();
-        alert(errData.message || 'Failed to submit reservation. Please try again.');
-      }
-    } catch (error) {
-      console.error('Booking submission error:', error);
-      // Fallback to mock success in case API is offline to keep client working
-      setIsSubmitted(true);
-    }
+  const T = {
+    text: isDark ? "#FFFFFF" : "#000000",
+    subtext: isDark ? "#A3A3A3" : "#666666",
+    tint: "#E6B325",
+    border: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.1)",
+    glass: isDark ? "rgba(25,25,25,0.8)" : "rgba(255,255,255,0.8)",
   };
+  const bg = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)";
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
+  const router = useRouter();
 
-  const handleTableClick = (tableId) => {
-    if (!formData.date || !formData.time) {
-      alert("Please select a Date and Time first to view availability.");
-      return;
-    }
-    if (bookedTables.includes(tableId)) return;
-    setFormData((prev) => ({
-      ...prev,
-      tableId: prev.tableId === tableId ? null : tableId,
-    }));
-  };
+  const [step, setStep] = useState(0);
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const isMapActive = formData.date !== null && formData.time !== "";
+  // ── Step 1 ───────────────────────────────────────────────────────
+  const daysList = useMemo(() => makeDaysList(), []);
+  const [selDate, setSelDate] = useState(new Date());
+  const [selTime, setSelTime] = useState("6:00 PM");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [vehicle, setVehicle] = useState("Car");
 
-  return (
-    <div className="min-h-screen bg-background text-foreground pb-20 pt-24 sm:pb-0 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[50%] h-full bg-slate-50 dark:bg-slate-900/50 -skew-x-6 translate-x-20 -z-10 hidden md:block" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full -z-10" />
+  // ── Step 2 ───────────────────────────────────────────────────────
+  const [selTable, setSelTable] = useState(null);
 
-      <div className="container mx-auto px-6 max-w-4xl relative z-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-foreground/50 hover:text-primary transition-colors mb-8"
-        >
-          <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-black uppercase tracking-widest">
-            Back to {activeRestaurant ? activeRestaurant.name.split(" ")[0] : "Oasis"}
-          </span>
-        </Link>
+  // ── Step 3 ───────────────────────────────────────────────────────
+  const [cart, setCart] = useState([]);
 
-        <AnimatePresence mode="wait">
-          {!isSubmitted ? (
-            <motion.div
-              key="form"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="space-y-4 mb-12">
-                <h1 className="text-5xl md:text-7xl font-black font-heading tracking-tighter leading-none">
-                  Reserve Your <br />
-                  <span className="text-gradient">{activeRestaurant ? activeRestaurant.name.split(" ")[0] : "Oasis"} Table.</span>
-                </h1>
-                <p className="text-lg text-foreground/40 font-medium max-w-xl leading-relaxed">
-                  Select your time, choose your perfect spot on the floor, and
-                  pre-order your meal for the ultimate highway rest stop
-                  experience.
-                </p>
-              </div>
+  // ── Step 4 ───────────────────────────────────────────────────────
+  const [payMethod, setPayMethod] = useState("card");
+  const [cardNum, setCardNum] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [cvv, setCvv] = useState("");
+  const [upiId, setUpiId] = useState("");
+  const [bookingRef, setBookingRef] = useState("");
 
-              <div className="space-y-8">
-                {/* Step 1: Date & Time */}
-                <div className="glass p-8 md:p-10 rounded-[2.5rem] border border-border/50 shadow-xl relative overflow-hidden">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black">
-                      1
-                    </div>
-                    <h3 className="text-xl font-black uppercase tracking-widest">
-                      When are you arriving?
-                    </h3>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
-                        <Calendar className="w-4 h-4" /> Date of Arrival
-                      </label>
-                      <Popover>
-                        <PopoverTrigger
-                          render={
-                            <Button
-                              variant={"outline"}
-                              className={cn(
-                                "w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-7 justify-start text-left font-normal focus:outline-none focus:border-primary/50 transition-colors shadow-none text-base",
-                                !formData.date && "text-muted-foreground",
-                              )}
-                            >
-                              <Calendar className="mr-2 h-4 w-4" />
-                              {formData.date ? (
-                                format(formData.date, "PPP")
-                              ) : (
-                                <span>Pick a date</span>
-                              )}
-                            </Button>
-                          }
-                        />
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <CalendarComponent
-                            mode="single"
-                            selected={formData.date}
-                            onSelect={(date) =>
-                              setFormData((prev) => ({ ...prev, date }))
-                            }
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
-                        <Clock className="w-4 h-4" /> Estimated Time
-                      </label>
-                      <Select
-                        value={formData.time}
-                        onValueChange={(val) =>
-                          setFormData((prev) => ({ ...prev, time: val }))
-                        }
-                      >
-                        <SelectTrigger className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-7 focus:outline-none focus:border-primary/50 transition-colors shadow-none text-base">
-                          <SelectValue placeholder="Select time" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[
-                            "08:00",
-                            "08:30",
-                            "09:00",
-                            "09:30",
-                            "10:00",
-                            "10:30",
-                            "11:00",
-                            "11:30",
-                            "12:00",
-                            "12:30",
-                            "13:00",
-                            "13:30",
-                            "14:00",
-                            "14:30",
-                            "15:00",
-                            "15:30",
-                            "16:00",
-                            "16:30",
-                            "17:00",
-                            "17:30",
-                            "18:00",
-                            "18:30",
-                            "19:00",
-                            "19:30",
-                            "20:00",
-                            "20:30",
-                            "21:00",
-                            "21:30",
-                            "22:00",
-                          ].map((timeSlot) => (
-                            <SelectItem key={timeSlot} value={timeSlot}>
-                              {timeSlot}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
+  // ── Derived ──────────────────────────────────────────────────────
+  const bookedTables = useMemo(() => {
+    const hash =
+      selDate.getDate() +
+      selTime.length +
+      parseInt(selTime.replace(/\D/g, "") || "0");
+    return TABLE_LAYOUT.filter((_, i) => (i + hash) % 3 === 0).map((t) => t.id);
+  }, [selDate, selTime]);
 
-                {/* Step 2: Interactive Table Map */}
-                <div
-                  className={`transition-all duration-500 ${isMapActive ? "opacity-100 translate-y-0" : "opacity-40 translate-y-4 pointer-events-none"}`}
-                >
-                  <div className="glass p-8 md:p-10 rounded-[2.5rem] border border-border/50 shadow-xl">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black">
-                        2
-                      </div>
-                      <h3 className="text-xl font-black uppercase tracking-widest">
-                        Select Your Table
-                      </h3>
-                    </div>
-                    <p className="text-xs text-foreground/50 uppercase tracking-widest font-black mb-6 md:mb-8 pl-11">
-                      {isMapActive
-                        ? "Floor plan updated for your selected time."
-                        : "Please select a date and time first."}
-                    </p>
+  const cartMap = useMemo(() => {
+    const m = {};
+    cart.forEach((c) => {
+      m[c.id] = c.qty;
+    });
+    return m;
+  }, [cart]);
 
-                    {/* Map Legend */}
-                    <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-6 md:mb-8 p-3 md:p-4 bg-background/50 rounded-2xl border border-border/50">
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded border-2 border-[#10b981] bg-[#10b981]/10"></div>
-                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-foreground/60">
-                          Available
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded bg-red-500/20 border-2 border-red-500/50"></div>
-                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-foreground/60">
-                          Booked
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded bg-primary border-2 border-primary"></div>
-                        <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-foreground/60">
-                          Selected
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Mobile Swipe Hint */}
-                    <p className="md:hidden text-[9px] text-center text-primary/70 uppercase tracking-widest mb-4 animate-pulse">
-                      ← Swipe to view all tables →
-                    </p>
-
-                    {/* The Grid Map */}
-                    <div className="bg-background/30 border border-border/30 rounded-4xl p-4 md:p-8 overflow-x-auto relative no-scrollbar">
-                      <div className="min-w-[400px] md:min-w-[600px] flex flex-col gap-8 md:gap-12 items-center pb-4">
-                        {/* Windows / Highway View */}
-                        <div className="w-full text-center border-t-4 border-primary/20 pt-4 md:pt-6 relative mt-4">
-                          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-background px-4 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-primary/50 whitespace-nowrap">
-                            Highway View Windows
-                          </span>
-                          <div className="flex justify-center gap-3 md:gap-6 mt-4">
-                            {TABLE_LAYOUT.filter((t) => t.row === 1).map(
-                              (table) => (
-                                <TableButton
-                                  key={table.id}
-                                  table={table}
-                                  isBooked={bookedTables.includes(table.id)}
-                                  isSelected={formData.tableId === table.id}
-                                  onClick={() => handleTableClick(table.id)}
-                                />
-                              ),
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Center Hall */}
-                        <div className="w-full text-center border-t border-border/10 pt-4 md:pt-6 relative">
-                          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-background px-4 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-foreground/30">
-                            Center Hall
-                          </span>
-                          <div className="flex justify-center gap-6 md:gap-12 mt-4">
-                            {TABLE_LAYOUT.filter((t) => t.row === 2).map(
-                              (table) => (
-                                <TableButton
-                                  key={table.id}
-                                  table={table}
-                                  isBooked={bookedTables.includes(table.id)}
-                                  isSelected={formData.tableId === table.id}
-                                  onClick={() => handleTableClick(table.id)}
-                                />
-                              ),
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Booths */}
-                        <div className="w-full text-center border-t border-border/10 pt-4 md:pt-6 relative">
-                          <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-background px-4 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-foreground/30">
-                            Family Booths
-                          </span>
-                          <div className="flex justify-center gap-8 md:gap-16 mt-4">
-                            {TABLE_LAYOUT.filter((t) => t.row === 3).map(
-                              (table) => (
-                                <TableButton
-                                  key={table.id}
-                                  table={table}
-                                  isBooked={bookedTables.includes(table.id)}
-                                  isSelected={formData.tableId === table.id}
-                                  onClick={() => handleTableClick(table.id)}
-                                />
-                              ),
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Step 3: Booking Details (Only visible if table selected) */}
-                <AnimatePresence>
-                  {formData.tableId && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0, overflow: "hidden" }}
-                      animate={{
-                        opacity: 1,
-                        height: "auto",
-                        overflow: "visible",
-                      }}
-                      exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-                      transition={{ duration: 0.4 }}
-                    >
-                      <form
-                        onSubmit={handleSubmit}
-                        className="glass p-8 md:p-10 rounded-[2.5rem] border border-border/50 shadow-xl space-y-8"
-                      >
-                        <div className="flex items-center gap-3 mb-6">
-                          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black">
-                            3
-                          </div>
-                          <h3 className="text-xl font-black uppercase tracking-widest">
-                            Finalize Details
-                          </h3>
-                        </div>
-
-                        <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl flex items-start gap-4 mb-8">
-                          <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                          <p className="text-sm font-medium text-primary">
-                            You've selected{" "}
-                            <strong className="font-black">
-                              Table {formData.tableId}
-                            </strong>{" "}
-                            (Capacity:{" "}
-                            {
-                              TABLE_LAYOUT.find(
-                                (t) => t.id === formData.tableId,
-                              )?.capacity
-                            }{" "}
-                            persons).
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                              Full Name
-                            </label>
-                            <input
-                              type="text"
-                              name="name"
-                              required
-                              placeholder="John Doe"
-                              value={formData.name}
-                              onChange={handleChange}
-                              className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                            />
-                          </div>
-
-                          <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                              Phone Number
-                            </label>
-                            <input
-                              type="tel"
-                              name="phone"
-                              required
-                              placeholder="+91 98765 43210"
-                              value={formData.phone}
-                              onChange={handleChange}
-                              className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                            />
-                          </div>
-
-                          <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
-                              <Users className="w-4 h-4" /> Number of Guests
-                            </label>
-                            <input
-                              type="number"
-                              name="guests"
-                              min="1"
-                              max={
-                                TABLE_LAYOUT.find(
-                                  (t) => t.id === formData.tableId,
-                                )?.capacity || 20
-                              }
-                              required
-                              value={formData.guests}
-                              onChange={handleChange}
-                              className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                            />
-                            <p className="text-[10px] text-foreground/40 pl-2">
-                              Max{" "}
-                              {
-                                TABLE_LAYOUT.find(
-                                  (t) => t.id === formData.tableId,
-                                )?.capacity
-                              }{" "}
-                              for this table.
-                            </p>
-                          </div>
-
-                          <div className="space-y-3">
-                            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
-                              <Car className="w-4 h-4" /> Vehicle Type
-                            </label>
-                            <select
-                              name="vehicle"
-                              value={formData.vehicle}
-                              onChange={handleChange}
-                              className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors appearance-none"
-                            >
-                              <option value="Car">Personal Car / SUV</option>
-                              <option value="Bus">Bus / Minibus</option>
-                              <option value="Truck">Truck</option>
-                              <option value="Motorcycle">Motorcycle</option>
-                              <option value="None">No Vehicle</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="flex items-start gap-4 p-6 rounded-2xl bg-primary/5 border border-primary/20">
-                          <div className="pt-1">
-                            <input
-                              type="checkbox"
-                              name="preOrder"
-                              id="preOrder"
-                              checked={formData.preOrder}
-                              onChange={handleChange}
-                              className="w-5 h-5 rounded border-primary text-primary focus:ring-primary/50 bg-transparent"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor="preOrder"
-                              className="text-sm font-black uppercase tracking-widest flex items-center gap-2 cursor-pointer"
-                            >
-                              <Utensils className="w-4 h-4 text-primary" /> Will
-                              you pre-order food?
-                            </label>
-                            <p className="text-xs text-foreground/50 mt-1">
-                              Checking this helps our kitchen prepare for your
-                              arrival so your food is ready faster.
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                            Special Requests
-                          </label>
-                          <textarea
-                            name="specialRequests"
-                            placeholder="Any dietary restrictions or seating preferences?"
-                            rows={3}
-                            value={formData.specialRequests}
-                            onChange={handleChange}
-                            className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                          />
-                        </div>
-
-                        <hr className="border-border/50" />
-
-                        {/* Step 4: Payment */}
-                        <div className="space-y-6">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black">
-                              4
-                            </div>
-                            <h3 className="text-xl font-black uppercase tracking-widest">
-                              Payment
-                            </h3>
-                          </div>
-                          <p className="text-sm text-foreground/60">
-                            A fully refundable booking fee of ₹500 is required
-                            to secure your ticket.
-                          </p>
-
-                          <div className="grid grid-cols-2 gap-4">
-                            <label
-                              className={`border rounded-2xl p-4 cursor-pointer transition-colors flex flex-col items-center justify-center gap-2 ${formData.paymentMethod === "card" ? "bg-primary/10 border-primary text-primary" : "border-border/50 hover:bg-foreground/5"}`}
-                            >
-                              <input
-                                type="radio"
-                                name="paymentMethod"
-                                value="card"
-                                checked={formData.paymentMethod === "card"}
-                                onChange={handleChange}
-                                className="hidden"
-                              />
-                              <span className="font-black uppercase tracking-widest text-[10px]">
-                                Credit/Debit Card
-                              </span>
-                            </label>
-                            <label
-                              className={`border rounded-2xl p-4 cursor-pointer transition-colors flex flex-col items-center justify-center gap-2 ${formData.paymentMethod === "upi" ? "bg-primary/10 border-primary text-primary" : "border-border/50 hover:bg-foreground/5"}`}
-                            >
-                              <input
-                                type="radio"
-                                name="paymentMethod"
-                                value="upi"
-                                checked={formData.paymentMethod === "upi"}
-                                onChange={handleChange}
-                                className="hidden"
-                              />
-                              <span className="font-black uppercase tracking-widest text-[10px]">
-                                UPI / Wallet
-                              </span>
-                            </label>
-                          </div>
-
-                          {formData.paymentMethod === "card" && (
-                            <div className="space-y-4 pt-2 animate-in slide-in-from-top-2">
-                              <input
-                                type="text"
-                                placeholder="Card Number"
-                                className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                                required
-                              />
-                              <div className="grid grid-cols-2 gap-4">
-                                <input
-                                  type="text"
-                                  placeholder="MM/YY"
-                                  className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                                  required
-                                />
-                                <input
-                                  type="text"
-                                  placeholder="CVC"
-                                  className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                                  required
-                                />
-                              </div>
-                            </div>
-                          )}
-                          {formData.paymentMethod === "upi" && (
-                            <div className="space-y-4 pt-2 animate-in slide-in-from-top-2">
-                              <input
-                                type="text"
-                                placeholder="Enter UPI ID (e.g., user@upi)"
-                                className="w-full bg-background/50 border border-border/50 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-colors"
-                                required
-                              />
-                            </div>
-                          )}
-                        </div>
-
-                        <Button
-                          type="submit"
-                          size="lg"
-                          className="w-full h-16 rounded-2xl text-base font-black tracking-widest uppercase shadow-2xl"
-                        >
-                          Pay ₹500 & Get Ticket
-                        </Button>
-                      </form>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="success"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="glass p-12 md:p-20 rounded-[3rem] border border-border/50 text-center max-w-2xl mx-auto space-y-8 shadow-2xl mt-12"
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto border-2 border-primary/20"
-              >
-                <CheckCircle className="w-12 h-12 text-primary" />
-              </motion.div>
-
-              <div className="space-y-4">
-                <h2 className="text-4xl md:text-5xl font-black font-heading tracking-tighter">
-                  Booking Ticket Issued!
-                </h2>
-                <p className="text-lg text-foreground/60 leading-relaxed">
-                  Payment successful. Thank you,{" "}
-                  <span className="text-primary font-bold">
-                    {formData.name}
-                  </span>
-                  . Present this ticket on arrival.
-                </p>
-              </div>
-
-              {/* Ticket Visual */}
-              <div className="w-full max-w-sm mx-auto bg-foreground/5 border border-dashed border-primary/50 rounded-4xl p-6 relative shadow-lg">
-                {/* Ticket cutouts */}
-                <div className="absolute -left-6 top-1/2 w-12 h-12 bg-background rounded-full border-r border-dashed border-primary/50 -translate-y-1/2"></div>
-                <div className="absolute -right-6 top-1/2 w-12 h-12 bg-background rounded-full border-l border-dashed border-primary/50 -translate-y-1/2"></div>
-
-                <div className="text-center space-y-2 border-b border-dashed border-border/50 pb-6 relative z-10">
-                  <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">
-                    {activeRestaurant ? activeRestaurant.name.split(" ")[0] : "Oasis"} Table Pass
-                  </p>
-                  <p className="text-5xl font-black font-heading tracking-tighter">
-                    T-{formData.tableId}
-                  </p>
-                </div>
-                <div className="pt-6 grid grid-cols-2 gap-6 text-left relative z-10 px-4">
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-foreground/40">
-                      Date
-                    </p>
-                    <p className="text-sm font-bold">
-                      {formData.date ? format(formData.date, "PPP") : ""}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-foreground/40">
-                      Time
-                    </p>
-                    <p className="text-sm font-bold">{formData.time}</p>
-                  </div>
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-foreground/40">
-                      Guests
-                    </p>
-                    <p className="text-sm font-bold">{formData.guests} pax</p>
-                  </div>
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-foreground/40">
-                      Paid
-                    </p>
-                    <p className="text-sm font-bold text-[#10b981]">₹500.00</p>
-                  </div>
-                </div>
-              </div>
-
-              {formData.preOrder && (
-                <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10 inline-block text-left max-w-sm">
-                  <p className="text-sm text-foreground/80 font-medium">
-                    <strong className="text-primary block mb-2 text-[10px] uppercase tracking-widest">
-                      Next Step
-                    </strong>
-                    Since you intend to pre-order, head back to our menu to
-                    select your meals and complete the order.
-                  </p>
-                </div>
-              )}
-
-              <div className="pt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                {formData.preOrder && (
-                  <Link href="/#menu-archive">
-                    <Button
-                      size="lg"
-                      className="w-full h-14 rounded-2xl font-black tracking-widest uppercase"
-                    >
-                      Go To Menu
-                    </Button>
-                  </Link>
-                )}
-                <Link href="/">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full h-14 rounded-2xl font-black tracking-widest uppercase border-2 border-border/50"
-                  >
-                    Return Home
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <style jsx global>{`
-        .font-heading {
-          font-family: "Syne", sans-serif;
-        }
-        input[type="time"]::-webkit-calendar-picker-indicator,
-        input[type="date"]::-webkit-calendar-picker-indicator {
-          filter: invert(1);
-          opacity: 0.5;
-          cursor: pointer;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-    </div>
-  );
-}
-
-// Sub-component for individual tables
-function TableButton({ table, isBooked, isSelected, onClick }) {
-  let stateStyles =
-    "border-[#10b981] bg-[#10b981]/10 text-[#10b981] hover:bg-[#10b981]/20 cursor-pointer"; // Available (Green)
-
-  if (isBooked) {
-    stateStyles =
-      "border-red-500/50 bg-red-500/10 text-red-500/50 cursor-not-allowed opacity-60"; // Booked (Red)
-  } else if (isSelected) {
-    stateStyles =
-      "border-primary bg-primary text-primary-foreground scale-110 shadow-lg shadow-primary/30"; // Selected
+  // Helper lookup
+  function MENU_ITEMS_LOOKUP(id) {
+    const lookup = {
+      m1: 18.99,
+      m2: 14.99,
+      m3: 3.99,
+      m4: 9.99,
+      m5: 12.99,
+      m6: 3.49,
+      m7: 4.99,
+      m8: 5.99,
+      m9: 2.99,
+      m10: 16.99,
+    };
+    return lookup[id] ? { price: lookup[id] } : null;
   }
 
-  // Adjust size based on capacity visually
-  const sizeClass =
-    table.capacity <= 2
-      ? "w-12 h-12 md:w-16 md:h-16"
-      : table.capacity <= 4
-        ? "w-16 h-12 md:w-24 md:h-16"
-        : "w-24 h-16 md:w-32 md:h-20";
+  const mealTotal = useMemo(
+    () =>
+      cart.reduce((s, c) => {
+        const item = MENU_ITEMS_LOOKUP(c.id);
+        return s + (item ? item.price * c.qty : 0);
+      }, 0),
+    [cart],
+  );
+
+  const grandTotal = RESERVATION_FEE + mealTotal;
+
+  // ── Validation ───────────────────────────────────────────────────
+  const step0Valid = name.trim().length > 0 && phone.trim().length > 0;
+  const step1Valid = !!selTable;
+  const step3Valid =
+    payMethod === "card"
+      ? cardNum.trim().length >= 16 &&
+        expiry.trim().length >= 4 &&
+        cvv.trim().length >= 3
+      : upiId.trim().includes("@");
+
+  // ── Navigation ───────────────────────────────────────────────────
+  const goNext = () => setStep((s) => Math.min(3, s + 1));
+  const goBack = () => setStep((s) => Math.max(0, s - 1));
+
+  // ── Cart handler ─────────────────────────────────────────────────
+  const setQty = (id, delta) => {
+    setCart((prev) => {
+      const existing = prev.find((c) => c.id === id);
+      if (!existing) {
+        return delta > 0 ? [...prev, { id, qty: 1 }] : prev;
+      }
+      const nq = existing.qty + delta;
+      if (nq <= 0) return prev.filter((c) => c.id !== id);
+      return prev.map((c) => (c.id === id ? { ...c, qty: nq } : c));
+    });
+  };
+
+  // ── Confirm ──────────────────────────────────────────────────────
+  const handlePay = () => {
+    setBookingRef(genRef(selTable || "XX", selTime));
+    setIsSuccess(true);
+  };
+
+  const handleReset = () => {
+    setIsSuccess(false);
+    setStep(0);
+    setSelDate(new Date());
+    setSelTime("6:00 PM");
+    setName("");
+    setPhone("");
+    setGuests(2);
+    setVehicle("Car");
+    setSelTable(null);
+    setCart([]);
+    setCardNum("");
+    setExpiry("");
+    setCvv("");
+    setUpiId("");
+  };
+
+  const canNext = [step0Valid, step1Valid, true, step3Valid][step] ?? true;
 
   return (
-    <motion.button
-      whileHover={!isBooked && !isSelected ? { scale: 1.05 } : {}}
-      whileTap={!isBooked ? { scale: 0.95 } : {}}
-      onClick={onClick}
-      disabled={isBooked}
-      className={`rounded-xl md:rounded-2xl border-2 flex flex-col items-center justify-center transition-all duration-300 relative group shrink-0 ${sizeClass} ${stateStyles}`}
-      aria-label={`Table ${table.id}, capacity ${table.capacity}, ${isBooked ? "Booked" : "Available"}`}
+    <div
+      className={styles.root}
+      style={{ backgroundColor: isDark ? "#111" : "#FAFAFA", color: T.text }}
     >
-      <span className="font-black text-[10px] md:text-sm">{table.label}</span>
-      <div className="flex items-center gap-1 mt-0.5 md:mt-1 opacity-70">
-        <Users className="w-2.5 h-2.5 md:w-3 md:h-3" />
-        <span className="text-[8px] md:text-[10px] font-bold">
-          {table.capacity}
-        </span>
-      </div>
+      {/* Background Gradient */}
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: isDark
+            ? "linear-gradient(to bottom, #333 0%, #111 80%, #000 100%)"
+            : "linear-gradient(to bottom, #FFF 0%, #FAFAFA 80%, #F0F0F0 100%)",
+          zIndex: -2,
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background:
+            "linear-gradient(to right, rgba(230,179,37,0.09) 0%, transparent 70%)",
+          zIndex: -1,
+        }}
+      />
 
-      {/* Tooltip */}
-      <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-background border border-border/50 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-20 pointer-events-none shadow-xl">
-        {isBooked ? "Reserved" : isSelected ? "Selected" : "Click to select"}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          maxWidth: 720,
+          margin: "0 auto",
+          width: "100%",
+          height: "100%",
+          paddingTop: 50,
+        }}
+      >
+        {isSuccess ? (
+          <div className={styles.scroll} style={{ paddingBottom: 60 }}>
+            <SuccessScreen
+              bookingRef={bookingRef}
+              selTable={selTable}
+              selDate={selDate}
+              selTime={selTime}
+              guests={guests}
+              cart={cart}
+              grandTotal={grandTotal}
+              T={T}
+              isDark={isDark}
+              onHome={() => router.push("/")}
+              onMenu={() => router.push("/menu")}
+              onNew={handleReset}
+            />
+          </div>
+        ) : (
+          <>
+            {/* FIXED HEADER */}
+            <div
+              className={styles.topBar}
+              style={{ borderBottomColor: T.border, paddingTop: 16 }}
+            >
+              <div className={styles.topBarInner}>
+                <div>
+                  <h1 className={styles.topTitle} style={{ color: T.text }}>
+                    Reserve A Table
+                  </h1>
+                  <div className={styles.topSub} style={{ color: T.subtext }}>
+                    Step {step + 1} of {STEP_LABELS.length} —{" "}
+                    {STEP_LABELS[step]}
+                  </div>
+                </div>
+                <button
+                  className={styles.skipBtn}
+                  style={{
+                    borderColor: T.border,
+                    cursor: "pointer",
+                    background: "none",
+                  }}
+                  onClick={() => router.push("/menu")}
+                >
+                  <Bike size={14} color={T.tint} />
+                  <span
+                    className={styles.skipBtnText}
+                    style={{ color: T.subtext }}
+                  >
+                    Order Home
+                  </span>
+                </button>
+              </div>
+              <div className={styles.progressWrap}>
+                <ProgressBar step={step} colors={T} />
+              </div>
+            </div>
+
+            {/* STEP CONTENT */}
+            <div className={styles.stepBody}>
+              <div className={styles.scroll}>
+                {step === 0 && (
+                  <Step1
+                    daysList={daysList}
+                    selDate={selDate}
+                    selTime={selTime}
+                    name={name}
+                    phone={phone}
+                    guests={guests}
+                    vehicle={vehicle}
+                    onDate={(d) => {
+                      setSelDate(d);
+                      setSelTable(null);
+                    }}
+                    onTime={(t) => {
+                      setSelTime(t);
+                      setSelTable(null);
+                    }}
+                    onName={setName}
+                    onPhone={setPhone}
+                    onGuests={(d) =>
+                      setGuests((g) => Math.max(1, Math.min(12, g + d)))
+                    }
+                    onVehicle={setVehicle}
+                    T={T}
+                    bg={bg}
+                  />
+                )}
+                {step === 1 && (
+                  <Step2
+                    bookedTables={bookedTables}
+                    selTable={selTable}
+                    guests={guests}
+                    onSelect={(id, cap) => {
+                      setSelTable((prev) => (prev === id ? null : id));
+                      setGuests(cap);
+                    }}
+                    T={T}
+                    isDark={isDark}
+                  />
+                )}
+                {step === 2 && (
+                  <Step3
+                    cartMap={cartMap}
+                    mealTotal={mealTotal}
+                    onQty={setQty}
+                    T={T}
+                    isDark={isDark}
+                  />
+                )}
+                {step === 3 && (
+                  <Step4
+                    selDate={selDate}
+                    selTime={selTime}
+                    selTable={selTable}
+                    guests={guests}
+                    cart={cart}
+                    mealTotal={mealTotal}
+                    grandTotal={grandTotal}
+                    payMethod={payMethod}
+                    cardNum={cardNum}
+                    expiry={expiry}
+                    cvv={cvv}
+                    upiId={upiId}
+                    onPayMethod={setPayMethod}
+                    onCardNum={setCardNum}
+                    onExpiry={setExpiry}
+                    onCvv={setCvv}
+                    onUpiId={setUpiId}
+                    T={T}
+                    isDark={isDark}
+                  />
+                )}
+                <div style={{ height: 20 }} />
+              </div>
+            </div>
+
+            {/* FIXED BOTTOM NAV */}
+            <div
+              className={styles.bottomBar}
+              style={{
+                borderTopColor: "transparent",
+                backgroundColor: "transparent",
+                paddingBottom: 16,
+              }}
+            >
+              <div className={styles.navRow}>
+                {step > 0 ? (
+                  <button
+                    className={styles.backBtn}
+                    style={{
+                      borderColor: T.border,
+                      cursor: "pointer",
+                      background: "none",
+                    }}
+                    onClick={goBack}
+                  >
+                    <ArrowLeft size={18} color={T.text} />
+                    <span
+                      className={styles.backBtnTxt}
+                      style={{ color: T.text }}
+                    >
+                      Back
+                    </span>
+                  </button>
+                ) : (
+                  <div style={{ flex: 0.4 }} />
+                )}
+
+                {step < 3 ? (
+                  <button
+                    className={`${styles.nextBtn} ${!canNext ? styles.nextBtnDisabled : ""}`}
+                    onClick={canNext ? goNext : undefined}
+                    style={{
+                      cursor: canNext ? "pointer" : "not-allowed",
+                      opacity: canNext ? 1 : 0.5,
+                      border: "none",
+                    }}
+                  >
+                    <span className={styles.nextBtnTxt}>
+                      {step === 2
+                        ? cart.length > 0
+                          ? "Review & Pay"
+                          : "Skip & Pay"
+                        : "Continue"}
+                    </span>
+                    <ArrowRight size={18} color="#000" />
+                  </button>
+                ) : (
+                  <button
+                    className={`${styles.nextBtn} ${!canNext ? styles.nextBtnDisabled : ""}`}
+                    onClick={canNext ? handlePay : undefined}
+                    style={{
+                      cursor: canNext ? "pointer" : "not-allowed",
+                      opacity: canNext ? 1 : 0.5,
+                      border: "none",
+                    }}
+                  >
+                    <Lock size={16} color="#000" />
+                    <span className={styles.nextBtnTxt}>
+                      Pay ${grandTotal.toFixed(2)}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
-    </motion.button>
+    </div>
   );
 }

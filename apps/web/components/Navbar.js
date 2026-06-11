@@ -26,6 +26,7 @@ export default function Navbar() {
   const [authMode, setAuthMode] = useState("login");
   const [theme, setTheme] = useState("dark");
   const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -36,6 +37,11 @@ export default function Navbar() {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.add("light");
+    }
+
+    const savedUser = localStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
     }
   }, []);
 
@@ -73,6 +79,11 @@ export default function Navbar() {
   const openAuth = (mode) => {
     setAuthMode(mode);
     setIsAuthModalOpen(true);
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
   };
 
   const navLinkClass = (path) => `
@@ -136,20 +147,44 @@ export default function Navbar() {
             <div className="w-px h-4 bg-border mx-1 hidden sm:block" />
 
             {/* Native-like Mobile Profile Icon */}
-            <button
-              onClick={() => openAuth("login")}
-              className="w-8 h-8 rounded-full border border-border flex items-center justify-center md:hidden text-foreground/40"
-            >
-              <User className="w-4 h-4" />
-            </button>
-
-            <div className="hidden sm:flex items-center gap-2">
+            {user ? (
+              <Link href="/profile">
+                <div className="w-8 h-8 rounded-full border border-primary overflow-hidden flex items-center justify-center">
+                  <img src="https://i.pravatar.cc/100" alt="Avatar" className="w-full h-full object-cover" />
+                </div>
+              </Link>
+            ) : (
               <button
                 onClick={() => openAuth("login")}
-                className="text-[9px] font-black uppercase tracking-widest text-foreground/40 hover:text-primary px-3 transition-all font-heading"
+                className="w-8 h-8 rounded-full border border-border flex items-center justify-center md:hidden text-foreground/40"
               >
-                Login
+                <User className="w-4 h-4" />
               </button>
+            )}
+
+            <div className="hidden sm:flex items-center gap-2">
+              {user ? (
+                <>
+                  <Link href="/profile">
+                    <button className="text-[9px] font-black uppercase tracking-widest text-primary hover:text-amber-500 px-3 transition-all font-heading">
+                      {user.name}
+                    </button>
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="text-[9px] font-black uppercase tracking-widest text-red-500 hover:text-red-600 px-3 transition-all font-heading"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => openAuth("login")}
+                  className="text-[9px] font-black uppercase tracking-widest text-foreground/40 hover:text-primary px-3 transition-all font-heading"
+                >
+                  Login
+                </button>
+              )}
 
               <Link href="/cart">
                 <div className="relative w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full glass hover:bg-primary hover:text-primary-foreground transition-all group">
@@ -165,13 +200,15 @@ export default function Navbar() {
                 </div>
               </Link>
 
-              <Button
-                onClick={() => openAuth("signup")}
-                className="hidden md:flex h-12 px-8 rounded-full text-xs font-black tracking-widest uppercase group"
-              >
-                Join Us{" "}
-                <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Button>
+              {!user && (
+                <Button
+                  onClick={() => openAuth("signup")}
+                  className="hidden md:flex h-12 px-8 rounded-full text-xs font-black tracking-widest uppercase group"
+                >
+                  Join Us{" "}
+                  <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+              )}
             </div>
           </div>
         </nav>
@@ -180,7 +217,10 @@ export default function Navbar() {
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
-        initialMode={authMode}
+        onLoginSuccess={(userData) => {
+          setUser(userData);
+          localStorage.setItem("user", JSON.stringify(userData));
+        }}
       />
     </>
   );

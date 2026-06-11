@@ -1,12 +1,146 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Crown, Mail, Lock, User, ArrowRight } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { X, Crown, ArrowRight, ShieldCheck, CheckCircle2, Phone, ArrowLeft, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "./ui/button";
 
-export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
-   const [mode, setMode] = useState(initialMode);
+export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
+   const [step, setStep] = useState("phone"); // "phone" | "otp"
+   const [phoneNumber, setPhoneNumber] = useState("");
+   const [countryCode, setCountryCode] = useState("+91");
+   const [otp, setOtp] = useState(["", "", "", ""]);
+   const [timer, setTimer] = useState(30);
+   const [loading, setLoading] = useState(false);
+   const [success, setSuccess] = useState(false);
+   const [error, setError] = useState("");
+
+   const otpRefs = [useRef(), useRef(), useRef(), useRef()];
+
+   // Reset state when modal closes/opens
+   useEffect(() => {
+      if (!isOpen) {
+         setStep("phone");
+         setPhoneNumber("");
+         setOtp(["", "", "", ""]);
+         setTimer(30);
+         setLoading(false);
+         setSuccess(false);
+         setError("");
+      }
+   }, [isOpen]);
+
+   // OTP Timer countdown
+   useEffect(() => {
+      let interval;
+      if (step === "otp" && timer > 0 && !success) {
+         interval = setInterval(() => {
+            setTimer((prev) => prev - 1);
+         }, 1000);
+      }
+      return () => clearInterval(interval);
+   }, [step, timer, success]);
+
+   const handleRequestOTP = (e) => {
+      e.preventDefault();
+      if (phoneNumber.length !== 10) {
+         setError("Please enter a valid 10-digit mobile number");
+         return;
+      }
+      setError("");
+      setLoading(true);
+
+      setTimeout(() => {
+         setLoading(false);
+         setStep("otp");
+         setTimer(30);
+         // Focus first input box
+         setTimeout(() => {
+            if (otpRefs[0].current) otpRefs[0].current.focus();
+         }, 100);
+      }, 1500);
+   };
+
+   const handleOtpChange = (value, index) => {
+      const cleanValue = value.replace(/[^0-9]/g, "");
+      if (!cleanValue) {
+         const newOtp = [...otp];
+         newOtp[index] = "";
+         setOtp(newOtp);
+         return;
+      }
+
+      const newOtp = [...otp];
+      newOtp[index] = cleanValue.substring(0, 1);
+      setOtp(newOtp);
+
+      // Auto focus next input
+      if (index < 3 && cleanValue) {
+         setTimeout(() => {
+            if (otpRefs[index + 1].current) otpRefs[index + 1].current.focus();
+         }, 10);
+      }
+   };
+
+   const handleKeyDown = (e, index) => {
+      if (e.key === "Backspace") {
+         if (otp[index] === "" && index > 0) {
+            const newOtp = [...otp];
+            newOtp[index - 1] = "";
+            setOtp(newOtp);
+            setTimeout(() => {
+               if (otpRefs[index - 1].current) otpRefs[index - 1].current.focus();
+            }, 10);
+         }
+      }
+   };
+
+   // Auto-verify when OTP is fully entered
+   useEffect(() => {
+      const otpCode = otp.join("");
+      if (otpCode.length === 4) {
+         handleVerifyOTP();
+      }
+   }, [otp]);
+
+   const handleVerifyOTP = () => {
+      setLoading(true);
+      setError("");
+      
+      setTimeout(() => {
+         setLoading(false);
+         setSuccess(true);
+         
+         const mockUser = {
+            name: "Ayaan Ahmed",
+            phone: `${countryCode} ${phoneNumber}`,
+            email: "ayaan.ahmed@mughl.com",
+            tier: "Royal Heir",
+            ordersCount: 24,
+            points: 1200
+         };
+
+         if (onLoginSuccess) {
+            onLoginSuccess(mockUser);
+         }
+
+         setTimeout(() => {
+            onClose();
+         }, 1500);
+      }, 1800);
+   };
+
+   const handleResendOTP = () => {
+      if (timer > 0) return;
+      setOtp(["", "", "", ""]);
+      setTimer(30);
+      setError("");
+      setTimeout(() => {
+         if (otpRefs[0].current) otpRefs[0].current.focus();
+      }, 100);
+   };
+
+   const isPhoneValid = phoneNumber.length === 10;
 
    return (
       <AnimatePresence>
@@ -59,68 +193,138 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                      </div>
 
                      <h2 className="text-3xl sm:text-4xl font-black font-heading tracking-tighter mb-2">
-                        {mode === "login" ? "Welcome." : "Join us."}
+                        {success ? "Identity Confirmed" : step === "phone" ? "Discover Royalty." : "Verification."}
                      </h2>
                      <p className="text-[9px] font-black text-foreground/30 uppercase tracking-[0.2em]">
-                        {mode === "login" ? "Identifying culinary digital authority" : "Creating your imperial archive credentials"}
+                        {success 
+                          ? "Access granted to the Imperial Suite" 
+                          : step === "phone" 
+                            ? "Entering secure phone authentication credentials" 
+                            : "Securing identity record check"}
                      </p>
                   </div>
 
                   <div className="p-8 sm:p-10 space-y-6">
-                     <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
-                        {mode === "signup" && (
-                           <div className="relative group">
-                              <div className="absolute left-5 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors">
-                                 <User className="w-4 h-4" />
+                     {success ? (
+                        <div className="flex flex-col items-center py-6 text-center space-y-4">
+                           <div className="relative w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center border border-primary/20">
+                              <CheckCircle2 className="w-12 h-12 text-primary" />
+                              <span className="absolute inset-0 rounded-full border border-primary animate-ping opacity-30" />
+                           </div>
+                           <p className="text-sm font-black font-heading uppercase tracking-widest text-foreground">Identity Verified</p>
+                           <p className="text-xs text-foreground/50 max-w-[280px]">Welcome back to the Imperial Court. Session initiating...</p>
+                        </div>
+                     ) : step === "phone" ? (
+                        <form className="space-y-4" onSubmit={handleRequestOTP}>
+                           {error && (
+                              <div className="text-[10px] font-black text-red-500 bg-red-500/5 border border-red-500/10 p-4 rounded-xl tracking-widest uppercase">
+                                 {error}
                               </div>
+                           )}
+
+                           <div className="flex items-center gap-2 bg-foreground/[0.03] border border-transparent focus-within:border-primary/40 focus-within:bg-background rounded-2xl h-14 pl-5 pr-4 transition-all">
+                              <div className="flex items-center gap-1 cursor-pointer select-none text-[10px] font-black tracking-widest">
+                                 <Phone className="w-4 h-4 text-foreground/20" />
+                                 <span className="text-foreground/80">{countryCode}</span>
+                              </div>
+                              <div className="w-px h-6 bg-border" />
                               <input
                                  type="text"
-                                 placeholder="FULL NAME"
-                                 className="w-full h-14 bg-foreground/[0.03] border border-transparent rounded-2xl pl-12 pr-6 outline-none focus:border-primary/40 focus:bg-background transition-all text-[10px] font-black tracking-widest placeholder:text-foreground/20"
+                                 maxLength={10}
+                                 placeholder="PHONE NUMBER"
+                                 value={phoneNumber}
+                                 onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ""))}
+                                 className="w-full h-full bg-transparent outline-none text-[10px] font-black tracking-[0.2em] placeholder:text-foreground/20 text-foreground"
                               />
                            </div>
-                        )}
 
-                        <div className="relative group">
-                           <div className="absolute left-5 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors">
-                              <Mail className="w-4 h-4" />
+                           <div className="pt-2">
+                              <Button 
+                                 type="submit"
+                                 disabled={!isPhoneValid || loading}
+                                 className="w-full h-16 rounded-2xl text-[11px] font-black tracking-[0.2em] uppercase shadow-xl group flex items-center justify-center gap-3"
+                              >
+                                 {loading ? (
+                                    <RefreshCw className="w-4 h-4 animate-spin text-primary-foreground" />
+                                 ) : (
+                                    <>
+                                       Request OTP
+                                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                                    </>
+                                 )}
+                              </Button>
                            </div>
-                           <input
-                              type="email"
-                              placeholder="EMAIL ARCHIVE"
-                              className="w-full h-14 bg-foreground/[0.03] border border-transparent rounded-2xl pl-12 pr-6 outline-none focus:border-primary/40 focus:bg-background transition-all text-[10px] font-black tracking-widest placeholder:text-foreground/20"
-                           />
-                        </div>
-
-                        <div className="relative group">
-                           <div className="absolute left-5 top-1/2 -translate-y-1/2 text-foreground/20 group-focus-within:text-primary transition-colors">
-                              <Lock className="w-4 h-4" />
+                        </form>
+                     ) : (
+                        <div className="space-y-6">
+                           <div className="flex items-center justify-between">
+                              <button 
+                                 onClick={() => setStep("phone")}
+                                 className="flex items-center gap-1.5 text-[9px] font-black text-primary uppercase tracking-widest hover:text-amber-500 transition-colors"
+                              >
+                                 <ArrowLeft className="w-3.5 h-3.5" />
+                                 Change number
+                              </button>
+                              <span className="text-[9px] font-black text-foreground/30 tracking-widest uppercase">
+                                 Sent to {countryCode} {phoneNumber.substring(0, 3)}****{phoneNumber.substring(7)}
+                              </span>
                            </div>
-                           <input
-                              type="password"
-                              placeholder="SECURITY KEY"
-                              className="w-full h-14 bg-foreground/[0.03] border border-transparent rounded-2xl pl-12 pr-6 outline-none focus:border-primary/40 focus:bg-background transition-all text-[10px] font-black tracking-widest placeholder:text-foreground/20"
-                           />
-                        </div>
 
-                        <div className="pt-2">
-                           <Button className="w-full h-16 rounded-2xl text-[11px] font-black tracking-[0.2em] uppercase shadow-xl group flex items-center justify-center gap-3">
-                              {mode === "login" ? "Begin Experience" : "Confirm Archives"}
-                              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                           </Button>
+                           <div className="flex justify-between gap-3 px-2">
+                              {otp.map((digit, idx) => (
+                                 <input
+                                    key={idx}
+                                    ref={otpRefs[idx]}
+                                    type="text"
+                                    maxLength={1}
+                                    value={digit}
+                                    onKeyDown={(e) => handleKeyDown(e, idx)}
+                                    onChange={(e) => handleOtpChange(e.target.value, idx)}
+                                    className={`w-14 h-16 text-center text-xl font-bold bg-foreground/[0.03] border-2 rounded-2xl outline-none focus:bg-background transition-all ${
+                                       digit ? "border-primary text-foreground" : "border-transparent text-foreground/40"
+                                    }`}
+                                 />
+                              ))}
+                           </div>
+
+                           <div className="text-center py-2">
+                              {timer > 0 ? (
+                                 <p className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground/20">
+                                    Resend code in <span className="text-primary">{timer}s</span>
+                                 </p>
+                              ) : (
+                                 <button
+                                    onClick={handleResendOTP}
+                                    className="text-[10px] font-black text-primary hover:text-amber-500 transition-colors uppercase tracking-widest"
+                                 >
+                                    Resend OTP Code
+                                 </button>
+                              )}
+                           </div>
+
+                           <div className="pt-2">
+                              <Button 
+                                 onClick={handleVerifyOTP}
+                                 disabled={otp.join("").length !== 4 || loading}
+                                 className="w-full h-16 rounded-2xl text-[11px] font-black tracking-[0.2em] uppercase shadow-xl group flex items-center justify-center gap-3"
+                              >
+                                 {loading ? (
+                                    <RefreshCw className="w-4 h-4 animate-spin text-primary-foreground" />
+                                 ) : (
+                                    <>
+                                       Verify OTP
+                                       <ShieldCheck className="w-4 h-4" />
+                                    </>
+                                 )}
+                              </Button>
+                           </div>
                         </div>
-                     </form>
+                     )}
 
                      <div className="text-center pb-2">
-                        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground/20">
-                           {mode === "login" ? "New to the archive?" : "Already an artisan?"}
+                        <p className="text-[8px] font-black uppercase tracking-[0.2em] text-foreground/20 leading-relaxed">
+                           By signing in, you consent to the imperial terms of honor and dining protocols.
                         </p>
-                        <button
-                           onClick={() => setMode(mode === "login" ? "signup" : "login")}
-                           className="mt-2 text-[10px] font-black text-primary hover:text-amber-500 transition-colors uppercase tracking-widest"
-                        >
-                           {mode === "login" ? "Request Membership" : "Entry Access"}
-                        </button>
                      </div>
                   </div>
                </motion.div>

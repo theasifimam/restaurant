@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Mail,
   Phone,
@@ -33,8 +34,10 @@ export default function Footer() {
   const restaurants = useSelector(selectAllRestaurants);
   const activeRestaurantIndex = useSelector(selectActiveRestaurantIndex);
   const activeRestaurant = useSelector(selectActiveRestaurant);
+  const pathname = usePathname();
 
   if (!activeRestaurant) return null;
+  if (pathname?.startsWith('/book')) return null;
 
   return (
     <footer className="bg-background pt-24 sm:pt-40 pb-32 sm:pb-20 relative overflow-hidden text-foreground border-t border-border/50">

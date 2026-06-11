@@ -24,7 +24,7 @@ export default function FoodCard({ dish }) {
     >
       <Link href={`/product/${dish.id}`} className="flex flex-col sm:flex-row gap-6 p-2">
         {/* Left/Top: Image Exhibit */}
-        <div className="relative w-full sm:w-[50%] aspect-square sm:aspect-auto sm:h-52 overflow-hidden rounded-[1.5rem] bg-neutral-900 shadow-2xl">
+        <div className="relative w-full sm:w-[50%] aspect-square sm:aspect-auto sm:h-52 overflow-hidden rounded-[2rem] bg-neutral-900 shadow-2xl">
           <Image
             src={dish.image}
             alt={dish.name}
@@ -57,7 +57,7 @@ export default function FoodCard({ dish }) {
                <span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary">{dish.category}</span>
                <div className="h-px w-6 bg-primary/20" />
             </div>
-            <h3 className="text-2xl font-black text-foreground font-heading tracking-tighter leading-tight group-hover:text-primary transition-colors">
+            <h3 className="text-xl sm:text-2xl font-black text-foreground font-heading tracking-tighter leading-tight group-hover:text-primary transition-colors">
               {dish.name}
             </h3>
           </div>
